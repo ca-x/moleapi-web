@@ -265,45 +265,10 @@ jobs:
   publish:
     if: inputs.mode == 'publish'
     needs: [resolve, server, client]
-    runs-on: ubuntu-24.04
     permissions:
       contents: write
       actions: write
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: server-*
-          path: ${{ runner.temp }}/release-input/server
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: client-*
-          path: ${{ runner.temp }}/release-input/client
-      - name: Verify all nine archives and checksums
-        run: |
-          python3 .github/ci/test_assemble_release_assets.py
-          python3 .github/ci/assemble_release_assets.py "$RUNNER_TEMP/release-input" "$RUNNER_TEMP/release-assets"
-          cd "$RUNNER_TEMP/release-assets"
-          sha256sum --check SHA256SUMS
-      - name: Publish binaries from the pinned build and refresh the site
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
-          REVISION: ${{ needs.resolve.outputs.revision }}
-        run: |
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG" >/dev/null 2>&1; then exit 1; fi
-          cat > "$RUNNER_TEMP/notes" <<EOF
-          [官网与安装说明](https://ca-x.github.io/moleapi-web/)
-
-          - 服务端内嵌 Web 工作台，解压时请保留 runtime 目录。升级前请备份数据库与授权目录。
-          - NSH 客户端提供独立 HTTP 调试。旧桌面数据库、同步、脚本与更多协议请使用原环境或 Web 工作台。请保留旧数据。
-          - 免费版 5 个客户端，专业版 50 个，旗舰版 200 个。可在工作台设置中管理授权。
-          - 下载后核对 SHA256SUMS。应用未做商业代码签名。Source code 是官网源码。
-
-          Source commit: $REVISION
-          EOF
-          gh release create "$TAG" "$RUNNER_TEMP"/release-assets/* --target "$GITHUB_SHA" --title "探径 · MoleAPI $TAG" --notes-file "$RUNNER_TEMP/notes" --draft
-          gh release edit "$TAG" --draft=false
-          gh workflow run pages.yml --ref main
+    uses: ./.github/workflows/publish.yml
+    with:
+      tag: ${{ inputs.tag }}
+      revision: ${{ needs.resolve.outputs.revision }}
