@@ -1,0 +1,85 @@
+---
+import '@fontsource-variable/manrope';
+import '../style.css';
+import { platforms, repo } from '../releases.mjs';
+import { tag, download } from '../catalog.mjs';
+export function getStaticPaths() {return [{params:{lang:undefined}}, {params:{lang:'en'}}]}
+const en = Astro.params.lang === 'en', base = import.meta.env.BASE_URL;
+const t = (cn:string, us:string) => en ? us : cn;
+const title = t('探径 · MoleAPI — 自托管 API 工作台','MoleAPI — Self-hosted API workbench');
+const description = t('在自己的服务器上调试接口、管理环境、运行测试。只想发条 HTTP 请求？打开桌面客户端就能用。','Test APIs, manage environments and run collections on your server. For a quick HTTP request, just open the desktop app.');
+const plans = [[t('免费版','Free'),5],[t('专业版','Pro'),50],[t('旗舰版','Ultimate'),200]];
+const server = t('服务端','Server'), app = t('桌面客户端','Desktop'), plansTitle = t('授权','Plans');
+const pictures = [
+  ['workbench', t('Web 工作台','Web app'),1280,824,t('探径 Web 工作台中，GET 请求返回 200 OK 和 JSON 响应体','MoleAPI showing a GET request, a 200 OK result and a JSON body')],
+  ['client',app,1080,760,t('Linux 原生 HTTP 客户端展示服务状态','Native Linux client checking server status')]
+] as const;
+---
+<!doctype html>
+<html lang={t('zh-CN','en')}>
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{title}</title><meta name="description" content={description}/>
+  <link rel="icon" href={base+'logo.png'}/><link rel="canonical" href={Astro.url.href}/>
+  <meta property="og:title" content={title}/><meta property="og:description" content={description}/>
+  <meta property="og:image" content={new URL(base+'workbench.webp',Astro.site).href}/>
+</head>
+<body>
+<header><div class="wrap line">
+  <a class="brand" href={en?base+'en/':base}><img width="44" height="44" src={base+'logo.png'} alt=""/>{t('探径 ','')}MoleAPI</a>
+  <nav><a href="#preview">{t('预览','Preview')}</a><a href="#download">{t('下载','Downloads')}</a><a href="#plans">{plansTitle}</a></nav>
+  <div class="links"><a href={en?base:base+'en/'} lang={t('en','zh-CN')}>{t('English','中文')}</a><a class="git" href={repo} aria-label="GitHub"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .6a11.6 11.6 0 0 0-3.67 22.6c.58.1.8-.25.8-.56v-2.15c-3.24.7-3.92-1.38-3.92-1.38-.53-1.34-1.29-1.7-1.29-1.7-1.06-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.1-.75.4-1.27.74-1.56-2.58-.3-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.82 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.78.12 3.08a4.5 4.5 0 0 1 1.2 3.12c0 4.46-2.72 5.44-5.31 5.73.42.36.79 1.07.79 2.16v3.18c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .6Z"/></svg></a></div>
+</div></header>
+<main>
+<section class="hero">
+  <svg class="paths" viewBox="0 0 1440 640" preserveAspectRatio="none" aria-hidden="true">
+    {Array.from({length:24},(_,i)=><path d={`M-30 ${120+i*10} C220 ${160+i*8} 200 ${480-i*6} 640 ${470+i*7} S1050 ${150+i*15} 1470 ${132+i*7}`}/>)}
+  </svg>
+  <div class="wrap intro">
+    <p class="eyebrow"><i></i>{t('自托管 API 工作台','Self-hosted API workbench')}{tag && `  /  ${tag}`}</p>
+    <h1>{t('每一次请求，','Every request, ')}<span>{t('都有答案。','answered.')}</span></h1>
+    <p class="lead">{description}</p>
+    <div class="actions"><a class="cta" href="#download"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>{t('下载探径','Get MoleAPI')}</a><a href="#setup">{t('快速部署','Quick start')} <span aria-hidden="true">↘</span></a></div>
+  </div>
+  <div id="preview" class="wrap preview">
+    <div class="switch" role="group" aria-label={t('产品截图','Product screenshots')}>
+      {pictures.map(([id,name],i)=><button aria-pressed={i===0?'true':'false'} aria-controls={id}>{name}</button>)}
+    </div>
+    {pictures.map(([id,,width,height,alt],i)=><a class="shot" id={id} hidden={i!==0} href={`${base}${id}.webp`}><img src={`${base}${id}.webp`} width={width} height={height} loading={i?'lazy':'eager'} alt={alt} /></a>)}
+  </div>
+</section>
+<section class="wrap block" id="download">
+  <div class="sectionHead"><h2>{t('选择下载','Downloads')}</h2>{tag ? <a href={download('SHA256SUMS')}>{tag} · SHA256SUMS ↓</a> : <a href={`${repo}/actions/workflows/build.yml`}>{t('查看构建进度','Build status')} ↗</a>}</div>
+  <p>{t('服务端内置完整 Web 工作台，支持 HTTP、GraphQL、WebSocket、gRPC 等协议。桌面客户端独立运行，适合快速调试 HTTP。','The server includes the full web app for HTTP, GraphQL, WebSocket, gRPC and more. Desktop runs independently for quick HTTP tests.')}</p>
+  {tag ? <table><thead><tr><th>{t('平台','Platform')}</th><th>{server}</th><th>{app}</th></tr></thead><tbody>
+    {platforms.map(p=><tr><th scope="row">{p.os}</th>{[p.server,p.client].map((name,i)=><td>{name?<a href={download(name)} aria-label={`${p.os} ${i?app:server}`}>{name.endsWith('.zip')?'ZIP':'TAR.GZ'} ↓</a>:'—'}</td>)}</tr>)}
+  </tbody></table> : <p class="notice">{t('安装包尚未发布。全部平台通过构建与校验后，下载链接会自动显示在这里。','No release is available yet. Download links will appear here once every package has been verified.')}</p>}
+  <a href={`${repo}/releases`}>{t('全部版本与校验文件','All releases and checksums')} ↗</a>
+</section>
+<section class="wrap block" id="setup">
+  <h2>{t('第一次启动','Quick start')}</h2>
+  <ol>
+    <li><strong>{t('解压服务端','Extract the server')}</strong><p>{t('保留 runtime 文件夹，进入解压目录。默认使用 SQLite，无需另装数据库。','Keep the runtime directory next to the binary and open a terminal there. SQLite is built in.')}</p></li>
+    <li><strong>{t('在本机运行','Start locally')}</strong><p>macOS / Linux <code>./moleapi-server</code>　Windows <code>.\moleapi-server.exe</code></p></li>
+    <li><strong>{t('创建管理员','Create the administrator')}</strong><p>{t('用本机浏览器打开终端显示的一次性链接，设置用户名和密码。请勿分享初始化链接。','Open the one-time link from the terminal on this machine. Choose a username and password. Never share the setup link.')}</p></li>
+  </ol>
+  <details><summary>{t('从旧桌面版迁移？','Coming from the old desktop app?')}</summary><p>{t('先备份旧数据。新桌面客户端不读取旧版 SQLite，也不包含工作区同步和脚本。需要这些功能时，请保留原环境并使用 Web 工作台。','Back up your data first. The desktop client does not read legacy SQLite files or include workspace sync and scripts. Keep your old environment and use the web app for full workspaces.')}</p></details>
+</section>
+<section class="wrap block" id="plans"><h2>{t('按客户端数量选择版本','Plans by client count')}</h2>
+  <dl>{plans.map(([name,count])=><div><dt>{name}</dt><dd><b>{count}</b> {t('个客户端','clients')}</dd></div>)}</dl>
+  <p>{t('同一账号在同一浏览器或客户端重复登录只占一个名额。退出登录或会话过期后，名额自动释放。','Repeat sign-ins to the same account from the same client count once. Signing out or letting the session expire releases that seat.')}</p>
+  <p>{t('管理员可在 Web 工作台的「设置 → 授权与购买」中管理名额、导入授权，或查看樱桃商店当前可购买的版本与价格。','Administrators can manage seats, import licenses and check current Cherry Store availability and prices under Settings → Licensing in the web app.')}</p>
+</section>
+</main>
+<footer class="wrap line"><strong>探径 · MoleAPI</strong><a href={repo+'/issues'}>{t('反馈问题','Report an issue')} ↗</a></footer>
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.switch button');
+  for (const button of buttons) button.addEventListener('click', () => {
+    for (const item of buttons) {
+      const active = item === button;
+      item.setAttribute('aria-pressed', String(active));
+      document.getElementById(item.getAttribute('aria-controls')!)!.hidden = !active;
+    }
+  });
+</script>
+</body></html>
