@@ -189,51 +189,114 @@ h1 span {
 .preview {
   margin-top: 55px;
   max-width: 1024px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+}
+.panel {
+  display: none;
+}
+.preview:has([value="web"]:checked) #web,
+.preview:has([value="desktop"]:checked) #desktop {
+  display: contents;
+}
+.switch,
+.scenes {
+  display: flex;
+  gap: 3px;
+  font-size: 15px;
 }
 .switch {
-  display: inline-flex;
-  gap: 3px;
   padding: 4px;
   border: 1px solid #cfddef;
   border-radius: 15px;
   background: #e4edfb;
-  margin-bottom: 20px;
 }
-.switch button {
-  color: #4c5f7c;
-  padding: 8px 23px;
-  min-height: 42px;
-  border-radius: 11px;
-  font-size: 15px;
+.scenes {
+  justify-self: end;
 }
-.switch button[aria-pressed="true"] {
+.preview label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  color: #415776;
+  font-weight: 650;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.preview input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.preview label:has(:focus-visible) {
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+.preview label:hover,
+.preview label:has(:checked) {
   color: #114faf;
+}
+.switch label:has(:checked) {
   background: white;
   box-shadow: 0 2px 6px #213f7c1c;
 }
-.switch button:hover {
-  color: #0b4699;
+.scenes label:has(:checked)::after {
+  content: "";
+  position: absolute;
+  inset: auto 14px 0;
+  border-bottom: 3px solid currentColor;
+  border-radius: 2px;
+}
+.slides {
+  grid-column: 1 / -1;
+}
+.preview figure {
+  display: none;
+}
+.scenes:has(label:first-child :checked) + .slides figure:first-child,
+.scenes:has(label:nth-child(2) :checked) + .slides figure:nth-child(2),
+.scenes:has(label:nth-child(3) :checked) + .slides figure:nth-child(3) {
+  display: block;
 }
 .shot {
-  border-radius: 19px;
+  display: block;
+  cursor: zoom-in;
+  position: relative;
+  aspect-ratio: 1280 / 824;
+}
+.shot img {
+  width: auto;
+  height: 100%;
+  margin-inline: auto;
+  border-radius: 16px;
   border: 1px solid #b8cce7;
-  overflow: hidden;
   box-shadow:
     0 24px 50px -16px #28497b47,
     0 0 0 7px #ffffff8f;
   background: white;
 }
-.shot:not([hidden]) {
-  display: block;
+.shot span {
+  position: absolute;
+  top: calc(100% + 18px);
+  right: 0;
+  padding: 10px 0;
+  font-size: 14px;
 }
-.shot img {
-  width: 100%;
-  height: auto;
-  display: block;
+.shot:hover span {
+  text-decoration: underline;
 }
-.shot#client {
-  max-width: 910px;
-  margin: auto;
+.preview figcaption {
+  text-align: left;
+  font-size: 15px;
+  color: var(--muted);
+  padding: 28px 100px 0 0;
 }
 .block {
   max-width: 960px;
@@ -321,7 +384,7 @@ code {
 }
 details {
   border-top: 1px solid var(--line);
-  padding: 19px 0 0;
+  padding: 19px 0;
 }
 summary {
   color: #23395d;
@@ -394,12 +457,38 @@ footer {
   }
   .preview {
     margin-top: 40px;
+    grid-template-columns: 100%;
+    justify-items: center;
+    gap: 12px;
   }
-  .switch button {
-    padding: 6px 15px;
+  .scenes {
+    justify-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    width: min(100%, 400px);
+  }
+  .preview label {
+    padding: 0 12px;
     font-size: 14px;
   }
-  .shot {
+  .scenes label {
+    padding: 0;
+  }
+  .slides {
+    width: 100%;
+  }
+  .preview figcaption {
+    padding: 12px 0 0;
+    text-wrap: balance;
+    font-size: 14px;
+    text-align: center;
+  }
+  .shot span {
+    position: static;
+    display: block;
+    padding: 12px 0 0;
+  }
+  .shot img {
     border-radius: 10px;
     box-shadow:
       0 14px 28px -12px #28497b47,
@@ -446,11 +535,26 @@ footer {
     font-size: 14px;
   }
 }
+/* Older browsers still get an expandable screenshot of each app. */
+@supports not selector(:has(*)) {
+  .preview,
+  .panel,
+  .preview figure:first-child {
+    display: block;
+  }
+  .switch,
+  .scenes {
+    display: none;
+  }
+  .panel + .panel {
+    margin-top: 48px;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   :root {
     scroll-behavior: smooth;
   }
-  .shot:not([hidden]) {
+  .shot {
     animation: show 0.22s ease-out;
   }
   @keyframes show {

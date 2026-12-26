@@ -1,0 +1,128 @@
+---
+const en = Astro.params.lang === "en";
+const t = (cn: string, us: string) => (en ? us : cn);
+const groups = [
+  {
+    id: "web",
+    name: t("Web 工作台", "Web app"),
+    width: 1280,
+    height: 824,
+    scenes: [
+      [
+        "workbench",
+        t("调试请求", "Request"),
+        t(
+          "按状态筛选商品，查看 GET 请求返回的 200 OK 和 JSON 响应。",
+          "Filter items by status and inspect the 200 OK response and JSON body.",
+        ),
+      ],
+      [
+        "fields",
+        t("提取字段", "Extract"),
+        t(
+          "选中响应里的第一条商品 ID，提取为集合变量 item_id。",
+          "Select the first item ID in the response and save it as the collection variable item_id.",
+        ),
+      ],
+      [
+        "checks",
+        t("验证断言", "Tests"),
+        t(
+          "再次发送请求，确认 HTTP 状态码为 200，商品状态为 ready。",
+          "Send again to check that the HTTP status is 200 and the item status is ready.",
+        ),
+      ],
+    ],
+  },
+  {
+    id: "desktop",
+    name: t("桌面客户端", "Desktop"),
+    width: 1080,
+    height: 760,
+    scenes: [
+      [
+        "client",
+        t("工作区", "Workspace"),
+        t(
+          "从 Web 打开商品列表请求的副本，核对后手动发送。",
+          "Open a copy of the saved request from the web app, review it and send it manually.",
+        ),
+      ],
+      [
+        "params",
+        t("编辑参数", "Params"),
+        t(
+          "在参数表中填写 status 和 limit，地址栏同步更新。",
+          "Edit status and limit in the parameter table and see the URL update.",
+        ),
+      ],
+      [
+        "auth",
+        t("请求鉴权", "Auth"),
+        t(
+          "用 Bearer Token 发送请求。收藏地址时不会保存凭据。",
+          "Send with a bearer token. Saving the endpoint does not store credentials.",
+        ),
+      ],
+    ],
+  },
+];
+const image = (id: string) =>
+  `${import.meta.env.BASE_URL}${id}${en ? "-en" : ""}.webp`;
+---
+
+<div id="preview" class="wrap preview">
+  <div
+    class="switch"
+    role="radiogroup"
+    aria-label={t("产品截图", "Product screenshots")}
+  >
+    {groups.map(({ id, name }, i) => (
+      <label>
+        <input
+          type="radio"
+          name="platform"
+          value={id}
+          checked={!i}
+          aria-controls={id}
+        />
+        {name}
+      </label>
+    ))}
+  </div>
+  {groups.map(({ id, name, width, height, scenes }) => (
+    <div id={id} class="panel">
+      <div class="scenes" role="radiogroup" aria-label={name}>
+        {scenes.map(([key, title], i) => (
+          <label>
+            <input
+              type="radio"
+              name={id}
+              value={key}
+              checked={!i}
+              aria-controls={key}
+            />
+            {title}
+          </label>
+        ))}
+      </div>
+      <div class="slides" aria-live="polite">
+        {scenes.map(([key, title, caption]) => (
+          <figure id={key}>
+            <a class="shot" href={image(key)} target="_blank" rel="noopener">
+              <img
+                src={image(key)}
+                width={width}
+                height={height}
+                loading={key === "workbench" ? "eager" : "lazy"}
+                alt={`${name} · ${title}`}
+              />
+              <span>{t("查看原图", "Full size")} ↗</span>
+            </a>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

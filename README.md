@@ -4,7 +4,14 @@
 
 **探径，让每一次请求都有答案。** 在自己的服务器上调试 API、管理环境和运行测试。只需发送 HTTP 请求时，也可以单独使用轻量桌面客户端。
 
-![探径调试本地 HTTP 接口](public/workbench.webp)
+## [操作截图](https://ca-x.github.io/moleapi-web/#preview)
+
+| Web 工作台 | 桌面客户端（Linux） |
+| --- | --- |
+| [![调试商品列表请求](public/workbench.webp)](public/workbench.webp) | [![打开工作区副本](public/client.webp)](public/client.webp) |
+| [提取 JSON 字段](public/fields.webp) · [验证断言](public/checks.webp) | [编辑查询参数](public/params.webp) · [请求鉴权](public/auth.webp) |
+
+从 v0.3.2 起，在 Web 保存 HTTP 请求后，选择「在客户端打开」。`moleapi://` 链接只传服务地址、工作区和请求 ID。桌面端确认并单独登录后打开本地副本，不会自动发送或回写。若未唤起，可复制链接到客户端的「服务」页粘贴。
 
 ## 如何使用
 

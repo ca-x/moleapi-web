@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/manrope";
 import "../style.css";
+import Preview from "../Preview.astro";
 import { platforms, repo } from "../releases.mjs";
 import { tag, download } from "../catalog.mjs";
 export function getStaticPaths() {
@@ -25,28 +26,6 @@ const plans = [
 const server = t("服务端", "Server"),
   app = t("桌面客户端", "Desktop"),
   plansTitle = t("授权", "Plans");
-const pictures = [
-  [
-    "workbench",
-    t("Web 工作台", "Web app"),
-    1280,
-    824,
-    t(
-      "探径 Web 工作台中，GET 请求返回 200 OK 和 JSON 响应体",
-      "MoleAPI showing a GET request, a 200 OK result and a JSON body",
-    ),
-  ],
-  [
-    "client",
-    app,
-    1080,
-    760,
-    t(
-      "Linux 原生 HTTP 客户端展示服务状态",
-      "Native Linux client checking server status",
-    ),
-  ],
-] as const;
 ---
 
 <!doctype html>
@@ -62,7 +41,12 @@ const pictures = [
     <meta property="og:description" content={description} />
     <meta
       property="og:image"
-      content={new URL(base + "workbench.webp", Astro.site).href}
+      content={
+        new URL(
+          base + (en ? "workbench-en.webp" : "workbench.webp"),
+          Astro.site,
+        ).href
+      }
     />
   </head>
   <body>
@@ -142,33 +126,7 @@ const pictures = [
             </a>
           </div>
         </div>
-        <div id="preview" class="wrap preview">
-          <div
-            class="switch"
-            role="group"
-            aria-label={t("产品截图", "Product screenshots")}
-          >
-            {pictures.map(([id, name], i) => (
-              <button
-                aria-pressed={i === 0 ? "true" : "false"}
-                aria-controls={id}
-              >
-                {name}
-              </button>
-            ))}
-          </div>
-          {pictures.map(([id, , width, height, alt], i) => (
-            <a class="shot" id={id} hidden={i !== 0} href={`${base}${id}.webp`}>
-              <img
-                src={`${base}${id}.webp`}
-                width={width}
-                height={height}
-                loading={i ? "lazy" : "eager"}
-                alt={alt}
-              />
-            </a>
-          ))}
-        </div>
+        <Preview />
       </section>
       <section class="wrap block" id="download">
         <div class="sectionHead">
@@ -261,6 +219,27 @@ const pictures = [
         </ol>
         <details>
           <summary>
+            {t(
+              "如何把 Web 请求带到桌面？",
+              "How do I open a web request on desktop?",
+            )}
+          </summary>
+          <p>
+            {t(
+              "从 v0.3.2 起，先启动一次桌面客户端。在 Web 保存 HTTP 请求后，选择「在客户端打开」。如果浏览器没有唤起客户端，复制链接，在客户端「服务」页粘贴。",
+              "In v0.3.2 or later, start the desktop app once. Save an HTTP request in the web app and choose Open in app. If nothing opens, copy the link and paste it on the desktop Server screen.",
+            )}
+          </p>
+          <p>
+            <code>moleapi://</code>{" "}
+            {t(
+              "链接只包含服务地址、工作区 ID 和请求 ID。确认服务地址并单独登录后，客户端会打开本地副本。请补齐查询参数、请求头和鉴权后手动发送，修改不会回写。",
+              "links contain only the server origin, workspace ID and request ID. Confirm the server and sign in separately to open a local copy. Add query parameters, headers and credentials before sending manually. Changes stay local.",
+            )}
+          </p>
+        </details>
+        <details>
+          <summary>
             {t("从旧桌面版迁移？", "Coming from the old desktop app?")}
           </summary>
           <p>
@@ -301,19 +280,5 @@ const pictures = [
       <strong>探径 · MoleAPI</strong>
       <a href={repo + "/issues"}>{t("反馈问题", "Report an issue")} ↗</a>
     </footer>
-    <script>
-      const buttons =
-        document.querySelectorAll<HTMLButtonElement>(".switch button");
-      for (const button of buttons)
-        button.addEventListener("click", () => {
-          for (const item of buttons) {
-            const active = item === button;
-            item.setAttribute("aria-pressed", String(active));
-            document.getElementById(
-              item.getAttribute("aria-controls")!,
-            )!.hidden = !active;
-          }
-        });
-    </script>
   </body>
 </html>
