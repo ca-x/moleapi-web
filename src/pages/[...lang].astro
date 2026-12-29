@@ -4,12 +4,16 @@ import "../style.css";
 import Preview from "../Preview.astro";
 import { platforms, repo } from "../releases.mjs";
 import { tag, download } from "../catalog.mjs";
+import { cnBImage } from '../cnb.mjs';
+import ImagePull from "../ImagePull.astro";
 export function getStaticPaths() {
   return [{ params: { lang: undefined } }, { params: { lang: "en" } }];
 }
 const en = Astro.params.lang === "en",
   base = import.meta.env.BASE_URL;
 const t = (cn: string, us: string) => (en ? us : cn);
+const version = tag?.slice(1);
+const mirror = cnBImage(version);
 const title = t(
   "探径 · MoleAPI — 自托管 API 工作台",
   "MoleAPI — Self-hosted API workbench",
@@ -217,6 +221,13 @@ const server = t("服务端", "Server"),
             </p>
           </li>
         </ol>
+        {mirror && (
+          <details id="docker" open>
+            <summary>{t("拉取 Docker 镜像", "Pull the Docker image")} {tag}</summary>
+            <ImagePull registry="GHCR" image={`ghcr.io/ca-x/moleapi:${version}`} />
+            <ImagePull registry="CNB" image={mirror} />
+          </details>
+        )}
         <details>
           <summary>
             {t(

@@ -1,0 +1,136 @@
+name: Publish MoleAPI runtime image
+run-name: MoleAPI runtime ${{ inputs.version }}
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Published release version without v (e.g. 0.3.3)
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      version: {type: string, required: true}
+    secrets:
+      CNB_TOKEN: {required: true}
+permissions: {}
+concurrency:
+  group: moleapi-ghcr-${{ inputs.version }}
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+  IMAGE: ghcr.io/ca-x/moleapi
+
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ca-x/moleapi-web'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+      revision: ${{ steps.stage.outputs.revision }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Reject invalid versions or existing tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/ci/ghcr.py check "$VERSION"
+      - name: Check image helpers
+        run: python3 -m unittest discover -s .github/ci -p test_image.py
+      - name: Download and verify the two public Linux release packages
+        id: stage
+        run: python3 .github/ci/prepare_image.py "$VERSION" "$RUNNER_TEMP/context" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Push by digest only, without assigning a tag
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        env:
+          DOCKER_BUILD_RECORD_UPLOAD: 'false'
+        with:
+          context: ${{ runner.temp }}/context
+          file: .github/ci/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          provenance: false
+          sbom: false
+          outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          labels: |
+            org.opencontainers.image.source=https://github.com/ca-x/moleapi-web
+            org.opencontainers.image.version=${{ inputs.version }}
+            org.opencontainers.image.revision=${{ steps.stage.outputs.revision }}
+      - name: Verify index and assign only the new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: python3 .github/ci/ghcr.py publish "$VERSION" "$DIGEST"
+
+  verify:
+    needs: image
+    if: github.ref == 'refs/heads/main' && github.repository == 'ca-x/moleapi-web'
+    permissions: {}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {arch: amd64, runner: ubuntu-24.04}
+          - {arch: arm64, runner: ubuntu-24.04-arm}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - name: Verify anonymous native pull and bundled runtime
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ needs.image.outputs.digest }}
+          REVISION: ${{ needs.image.outputs.revision }}
+        run: |
+          set -euo pipefail
+          export DOCKER_CONFIG
+          DOCKER_CONFIG=$(mktemp -d)
+          ref="$IMAGE:$VERSION"
+          pulled=false
+          for delay in 0 5 15 30; do
+            sleep "$delay"
+            if docker pull --platform "linux/$ARCH" "$ref"; then
+              pulled=true
+              break
+            fi
+          done
+          test "$pulled" = true
+          docker image inspect "$ref" | jq -e --arg arch "$ARCH" --arg revision "$REVISION" \
+            --arg version "$VERSION" --arg digest "$IMAGE@$DIGEST" '
+            .[0] | .Os == "linux" and .Architecture == $arch and (.RepoDigests | index($digest) != null)
+            and .Config.Labels["org.opencontainers.image.version"] == $version
+            and .Config.Labels["org.opencontainers.image.revision"] == $revision
+            and .Config.User == "10001:10001" and .Config.WorkingDir == "/data"
+            and .Config.Entrypoint == ["moleapi-server"] and .Config.Cmd == ["--database", "/data/moleapi.db"]'
+          docker run --rm --pull=never --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges --entrypoint /bin/sh "$ref" -ec '
+              test -x /usr/local/bin/moleapi-server
+              test -x "$MOLEAPI_CODEGEN_JAVA"
+              test -s "$MOLEAPI_DUBBO_WORKER_JAR"
+              test "$MOLEAPI_BIND" = "0.0.0.0:8787"
+              test -w /data'
+
+  cnb:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.repository == 'ca-x/moleapi-web'
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/cnb.yml
+    with:
+      version: ${{ inputs.version }}
+    secrets:
+      CNB_TOKEN: ${{ secrets.CNB_TOKEN }}

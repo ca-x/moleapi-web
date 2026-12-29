@@ -23,3 +23,10 @@
 ## 官网开发
 
 Node.js 24、已登录的 GitHub CLI：`npm ci && npm test && npm run build`。运行 `npm run dev` 后预览 `/moleapi-web/`。官网在主分支更新和发布后重新部署，并定期刷新，只展示附件完整的稳定版。Manrope 字体使用 [SIL OFL](public/Manrope-LICENSE.txt)。
+
+## 国内镜像发布
+
+- 稳定版以 `ghcr.io/ca-x/moleapi:X.Y.Z` 为准。发布完成后将同一摘要的完整镜像（linux/amd64 linux/arm64）同步至 `docker.cnb.cool/dot-me/ca-x/moleapi:X.Y.Z`，不修改 `latest`。同版摘要冲突或权限错误直接停止。
+- 在 GitHub 组织允许本仓库读取 Actions secret `CNB_TOKEN`，仅授予指定 CNB 仓库镜像读写权限，并允许公开匿名拉取。同步不依赖私有源码凭据。上传后先匿名核对摘要、架构并实际拉取，再刷新 Pages；官网构建还会重新核对，不通过则隐藏国内地址。
+- 失败时无需重发二进制，在 main 上重新运行 `gh workflow run cnb.yml -R ca-x/moleapi-web --ref main -f version=0.3.3`（替换为已发布的目标版本）。本地匿名检查：`bash .github/ci/cnb.sh verify 0.3.3`。仅在 Linux amd64 使用已固定校验值的 regctl。
+发现旧版本未提供 GHCR 时，先运行 `gh workflow run docker.yml -R ca-x/moleapi-web --ref main -f version=0.3.3`，使用已发布且校验通过的两份 Linux 包构建。

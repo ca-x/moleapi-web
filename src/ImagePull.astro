@@ -1,0 +1,55 @@
+---
+interface Props {
+  registry: 'GHCR' | 'CNB';
+  image: string;
+}
+const { registry, image } = Astro.props;
+const en = Astro.params.lang === 'en';
+const target = `pull-${registry}`;
+---
+
+<div class="pull">
+  <strong>{registry === 'CNB' ? (en ? 'CNB (China mirror)' : '国内镜像 CNB') : registry}</strong>
+  <span role="status"></span>
+  <button type="button" command="--copy" commandfor={target}
+    aria-label={en ? `Copy ${registry} command` : `复制 ${registry} 命令`}>
+    {en ? 'Copy' : '复制'}
+  </button>
+  <code id={target}>docker pull {image}</code>
+</div>
+
+<style>
+  .pull {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    margin-block: 1rem;
+    font-size: 0.875rem;
+  }
+  [role='status'] { margin-inline-start: auto; font-size: 0.8125rem; }
+  button { min-inline-size: 44px; min-block-size: 44px; color: var(--blue); }
+  code { flex-basis: 100%; font-size: inherit; padding: 10px 14px; }
+</style>
+
+<script>
+  const en = document.documentElement.lang === 'en';
+  for (const row of document.querySelectorAll('.pull')) {
+    const code = row.querySelector('code')!;
+    const feedback = row.querySelector('[role=status]')!;
+    let timer: number;
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(code.textContent!);
+        feedback.textContent = en ? 'Copied' : '已复制';
+      } catch {
+        window.getSelection()?.selectAllChildren(code);
+        feedback.textContent = en ? 'Copy manually' : '请手动复制';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => feedback.textContent = '', 2200);
+    }
+    if ('CommandEvent' in window) code.addEventListener('command', copy);
+    else row.querySelector('button')!.addEventListener('click', copy);
+  }
+</script>
