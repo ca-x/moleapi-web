@@ -1,0 +1,116 @@
+{
+  "title": {
+    "zh": "探径：白瓷滤杯能下单了吗？",
+    "en": "MoleAPI: Is the dripper available?"
+  },
+  "duration": 132.833,
+  "chapters": [
+    {
+      "start": 0,
+      "name": {
+        "zh": "门店变量",
+        "en": "Store variables"
+      },
+      "lines": [
+        {"start": 2.5, "zh": "开发环境里，刚创建的白瓷滤杯还是草稿。", "en": "In development, the new porcelain dripper is still a draft."},
+        {"start": 6.5, "zh": "先在「商品管理」集合里指定门店。", "en": "Open collection settings to specify the store to check."},
+        {"start": 9.708, "zh": "将集合变量 store_id 设为 SL-01。", "en": "Set SL-01 as the shared store ID for this collection."}
+      ]
+    },
+    {
+      "start": 13.625,
+      "name": {
+        "zh": "切换环境查商品",
+        "en": "Look up a SKU"
+      },
+      "lines": [
+        {"start": 13.625, "zh": "这款滤杯在验收环境上架了吗？", "en": "Is this dripper listed in the local QA environment?"},
+        {"start": 16.708, "zh": "从「本地开发」切换到「本地验收」。", "en": "Switch from local development to local QA."},
+        {"start": 20.0, "zh": "地址已切到 /qa。打开商品列表看请求头。", "en": "The base URL now ends in /qa. Check the list request headers."},
+        {"start": 23.792, "zh": "请求头 X-Store 引用这个门店编号。", "en": "The X-Store header uses the collection’s store ID."},
+        {"start": 27.375, "zh": "保留 limit=1，加一行按货号筛选。", "en": "Keep the limit at one and add a filter for the SKU."},
+        {"start": 30.792, "zh": "将 sku 设为 CF-102，发送请求。", "en": "Set sku to CF-102, the dripper’s code, and send the request."},
+        {"start": 35.5, "zh": "返回了 on_sale。查查店铺的接口定义。", "en": "What does on_sale mean in the shop’s API?"}
+      ]
+    },
+    {
+      "start": 39.292,
+      "name": {
+        "zh": "GraphiQL 文档插件",
+        "en": "GraphiQL Docs"
+      },
+      "lines": [
+        {"start": 39.292, "zh": "打开 GraphiQL 自带的文档插件。", "en": "Open the Docs plugin built into GraphiQL."},
+        {"start": 42.875, "zh": "在类型列表中找到 ProductStatus。", "en": "Find ProductStatus in the shop’s GraphQL schema."},
+        {"start": 46.292, "zh": "on_sale 表示在售，可以下单。", "en": "The schema defines on_sale as available to order."},
+        {"start": 50.375, "zh": "回到「商品列表」，用刚才的定义做测试。", "en": "Go back to the product list to test that definition."}
+      ]
+    },
+    {
+      "start": 53.667,
+      "name": {
+        "zh": "保存业务断言",
+        "en": "Value assertions"
+      },
+      "lines": [
+        {"start": 53.667, "zh": "重新发送请求，点「选择字段」。", "en": "Run the list request again and select a response field."},
+        {"start": 57.25, "zh": "选中第一件商品的 status 字段。", "en": "Select the status field of the first item."},
+        {"start": 60.333, "zh": "用「值断言」核对商品是否在售。", "en": "Choose Assert value to check the product status."},
+        {"start": 63.542, "zh": "用这次返回的 on_sale 作为期望值。", "en": "Use the returned value, \"on_sale\", as the expected status."},
+        {"start": 67.125, "zh": "把「白瓷滤杯应在售」和请求一起保存。", "en": "Save “Porcelain dripper should be on sale” with the request."}
+      ]
+    },
+    {
+      "start": 71.625,
+      "name": {
+        "zh": "测试与结果",
+        "en": "Run both checks"
+      },
+      "lines": [
+        {"start": 71.625, "zh": "再发一次，检查状态码和商品状态。", "en": "Send again to check both HTTP status and product status."},
+        {"start": 75.333, "zh": "打开「测试」，查看两条断言的结果。", "en": "Open Tests to see the two assertion results."},
+        {"start": 78.542, "zh": "200 和 on_sale 两项检查都通过。", "en": "Both checks pass: HTTP 200 and product status on_sale."}
+      ]
+    },
+    {
+      "start": 82.625,
+      "name": {
+        "zh": "导出与复用",
+        "en": "Export and reuse"
+      },
+      "lines": [
+        {"start": 82.625, "zh": "为商品列表请求生成 cURL 示例。", "en": "Generate a cURL example for this product lookup."},
+        {"start": 86.042, "zh": "货号已带上，运行前要替换地址和门店变量。", "en": "The SKU is set. Replace the URL and store variables before use."},
+        {"start": 90.25, "zh": "要把断言也留给同事，就导出工作区。", "en": "Export the workspace to share the assertions too."},
+        {"start": 93.542, "zh": "选择 MoleAPI JSON，按默认设置导出。", "en": "Export as MoleAPI JSON with the default settings."}
+      ]
+    },
+    {
+      "start": 97.125,
+      "name": {
+        "zh": "请求历史",
+        "en": "Request history"
+      },
+      "lines": [
+        {"start": 97.125, "zh": "想复查这次验收，不必再发请求。", "en": "Open request history to review QA without sending again."},
+        {"start": 100.333, "zh": "找到最近的商品列表请求，查看响应。", "en": "Open the response from the latest product list request."},
+        {"start": 103.75, "zh": "确认货号是 CF-102，再看当时的测试。", "en": "Confirm SKU CF-102 and open the checks from that run."},
+        {"start": 107.458, "zh": "两项都通过了。白瓷滤杯在验收环境已上架。", "en": "Both checks passed. The dripper is on sale in local QA."},
+        {"start": 112.25, "zh": "换个商品接口，也能把返回的 ID 存成集合变量。", "en": "In another API, save an item ID as a collection variable."}
+      ]
+    },
+    {
+      "start": 116.458,
+      "name": {
+        "zh": "桌面端调试 HTTP",
+        "en": "Desktop HTTP"
+      },
+      "lines": [
+        {"start": 116.458, "zh": "只想调试 HTTP？在桌面端打开请求副本。", "en": "For a quick HTTP test, open a copy on the desktop."},
+        {"start": 120.542, "zh": "在参数表里填写 status 和 limit，地址同步更新。", "en": "Fill in status and limit. The URL updates as you type."},
+        {"start": 124.625, "zh": "需要鉴权时，切到 Bearer 页签填入令牌。", "en": "If the API needs a token, use the Bearer tab."},
+        {"start": 128.542, "zh": "手动发送，查看响应。收藏地址不会保存凭据。", "en": "Send and check the reply. Favorites omit credentials."}
+      ]
+    }
+  ]
+}
